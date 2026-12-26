@@ -13,7 +13,7 @@ Run the setup commands on the login node. Set `ROOT` to an absolute path on stor
 | Blender 4.5 LTS | The [tested build](../README.md#tested-blender-environment) was 4.5.17 LTS. Compute nodes use the Python 3.11 interpreter and NumPy bundled with Blender. |
 | `ffmpeg` | a static build, for sound and for the masters |
 | Git with `subtree` and Python 3 (3.8 or newer) | on the login node for `tools/launch.sh` and the supply; on the nodes the shell programs use it to read the site file. Nothing is installed with `pip` |
-| Codex CLI, logged in | author, judge and reviewer sessions; model and effort are named in the site file |
+| Codex CLI, logged in | Author, judge and reviewer sessions. The site file sets the default model. Use the run options `--effort` and `--med-effort` to set reasoning effort. |
 | Claude Code, logged in | judges and reviewers of the second family, optional authors |
 | The asset library (its content is optional) | CC0 material, about 25 GB, used only by runs whose config says `assets`; `tools/library_fetch.py` fills it from Poly Haven and ambientCG. Its folder `ROOT/assets` must exist all the same; it may be empty (section 2) |
 | 1 GB free in the home folder | below that the nodes take no session |
@@ -23,8 +23,9 @@ the directory named by `tools.codex_package`, which the sandbox mounts. The CPU 
 48 GB of memory for up to 70 minutes. Check your cluster’s CPU accounting policy.
 
 Each session gets a home folder of its own with a copy of the login whose refresh token is blanked, so no
-session can rotate your login. A run without the smoke settings spends model quota on both accounts; the
-harness never works around an account's spend cap ([ARCHITECTURE](ARCHITECTURE.md), "Holds").
+session can rotate your login. The default real-session example uses quota on both accounts. Check
+[model access requirements](LIMITATIONS.md#scope) for other configurations. Set spending limits on
+each account and review how the pool handles [account holds](ARCHITECTURE.md#holds).
 
 ## 2. Get the tree and describe your site
 
@@ -166,7 +167,7 @@ The brief asks for one four-second shot of a marble rolling across a desk (96 fr
 A single four-GPU node runs the model sessions and renders the frames.
 
 To test the configuration with stand-in sessions, run `examples/minimal/dry.sh`. This optional job
-uses **one GPU** and no model credits. A previous job occupied the GPU for about seven minutes.
+uses **one GPU** and no model credits. Allow about seven minutes including cleanup.
 
 To prepare a real run without requesting a node, choose a new pool name.
 

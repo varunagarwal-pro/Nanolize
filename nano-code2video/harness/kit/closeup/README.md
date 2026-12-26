@@ -67,7 +67,7 @@ What you get, with the numbers it was checked against:
   plane, less on a thin thing). In the baked skin: the nail plate of every digit over the square of its
   fingertip's breadth (0.33 to 0.46 for the supplied hand, allowed range 0.30 to 0.60). `seen.FIRST_ROUND`
   stores the regression baseline for `hand.Hand(anatomy=False)`. These checks can rule out a hand. Visual
-  review is still required (see the judged checks below).
+  review is still required (see [visual checks for hands](#visual-checks-for-hands)).
 - Skin (`skin.py`): tendons and veins on the back, folds across the knuckles, the creases of the fingers
   and the palm, nails with plate, groove, half-moon and free edge on the back of the last segments only, redder
   knuckles and fingertips, a paler palm. `seed` changes veins and mottling; `texture=2048` for a hand that
@@ -130,12 +130,12 @@ one still at the film's own resolution (`perform.review_frames` names the frames
 lines in your report. `~/kit/closeup/look.py` renders the hand alone in a grip, with the close cut of the hand
 that such a look is given (`--close`), to try tone, size and sleeve before it goes into your scene.
 
-## The judged checks of the hand
+## Visual checks for hands
 
-The experimental hand remains **off by default** (`closeup_hand`). It has not met the acceptance rule of
-at most one refusal from five judges on **every** card. A check that the picture cannot show is recorded as
-unknown and does not count as a refusal. The nail coverage check (`seen.painted`) measures the corrected
-nails, which have yet to receive visual review.
+The experimental hand (`closeup_hand`) is **off by default**. Its visual quality is unverified across
+poses and camera angles. Test each grip from the intended camera position. Mark details hidden from
+view as unknown and check them from a second angle. The nail coverage check (`seen.painted`) measures
+the size of each nail, so also inspect nail placement and shape in the rendered image.
 
 Use `look.py` and the criteria in `judge/close/hand.json` to check a close crop alongside four full frames.
 Inspect an open hand, a pinch on a knob and a tripod grip on a pen. Compare the low view from table height on

@@ -28,10 +28,8 @@ it meets, match the scale and light, and inspect the motion. Leave no live solve
   The first two decide. Between two versions of a shot, the one that clearly shows more things and finer detail is
   chosen, even if the other has the moodier light; only when they are close does the fourth point decide.
 <!--TWOVERSIONS-->
-- What reviewers said about the last film made this way, so that you can avoid it: every frame was recognised as a
-  3D render at first sight. Their reasons: everything stood too tidily and in line; colours were too well matched
-  (one teal, one amber); edges and surfaces were too clean, "like a miniature"; the food in the close shot looked
-  like plastic; only 4 % of a frame belonged to things that moved. An empty, toy-like, tidy, motionless or flatly
+- Check the shot for rigid rows of props, overly coordinated colours, spotless surfaces and uniform gloss.
+  Look for motion in the background as well as the subject. An empty, toy-like, tidy, motionless or flatly
   lit frame fails, however correct it is.
 <!--/TWOVERSIONS-->
 <!--VERSIONS-->
@@ -49,13 +47,9 @@ it meets, match the scale and light, and inspect the motion. Leave no live solve
   Between two versions of a shot the better frame wins; finer detail decides only when the frames are equal.
   A real place is full where it is used and bare where it is not. Make it rich where the camera looks and the
   story needs it, and leave air around the subject.
-- What reviewers said about the last six films made this way, so that you can avoid it. None of 126 frames was
-  taken for a photograph at first sight. Their reasons, most frequent first: every edge is equally sharp, near
-  and far; things stand too tidily, in rows and at right angles; the frame is filled edge to edge with things of
-  equal weight, so the eye finds no subject (the denser version of a scene lost "the better frame" 8 to 34
-  against a sparser one); soft things are stiff (dough, cloth, cables without sag); steam and smoke look pasted
-  on; wet ground shines too evenly; surfaces look painted rather than worn; colours are too well matched;
-  nothing moves, or everything moves at one even speed.
+- Check that focus changes with depth and the subject stands out from its surroundings. Break up rigid
+  rows, vary wear and colour, and let cloth, cables and dough bend under their own weight. Light smoke and
+  steam with the scene. Vary reflections across wet ground and check the timing of secondary motion.
 - Treat it as a real film, not as a demonstration. That means, concretely: every shot has a reason to exist
   and one thing it is about; light comes from something in the place (a window, a lamp, a screen, the sky at
   that hour), never from nowhere; every object has a history of use that shows (worn where hands touch, dirty

@@ -41,7 +41,7 @@ See the [draft release notes](docs/releases/v0.1.0.md) for scope, known issues a
 
 See [experimental options](docs/LIMITATIONS.md#experimental-options) for evidence and compatibility limits.
 
-- `hard_versions`, `lock_queue`: supported by evidence inside real runs; off by default.
+- `hard_versions`, `lock_queue`: optional asset comparisons and shared preview rendering.
 - `owner_rounds`, `compose`, `medium` with `medium_repairs`, `figure_kit`, `frame_tiles`, `outcome_notes`,
   `asset_scout`, `asset_supply`, `asset_ledger`, `texture_check`, `texel_check`, `sim_cands` with
   `motion_review`, `time_preview_min`, `photo_floor`, `sound_library`, `profile` and `accept_off`.
@@ -49,7 +49,7 @@ See [experimental options](docs/LIMITATIONS.md#experimental-options) for evidenc
 - The film lanes of [docs/LANES.md](docs/LANES.md) (graphics on the picture, design sequences, archive
   material, people) and the other views of [docs/VARIANT.md](docs/VARIANT.md).
 
-### Changes since the evaluated builds
+### Changes in this preview
 
 - The repository layout was reorganised. The programs moved from the root into
   folders by what they do (`pool/`, `node/`, `drivers/`, `common/`, `stages/`, `lanework/`, `filmwork/`,

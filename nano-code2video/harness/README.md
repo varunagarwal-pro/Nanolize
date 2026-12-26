@@ -4,7 +4,9 @@ Turn a written scene brief into a film rendered from Python code. A scheduler as
 
 **v0.1.0 research preview** · [First run](#quick-start) · [Evaluation](#evaluation) · [Known limitations](docs/LIMITATIONS.md) · [Verification](docs/releases/v0.1.0.md#how-this-release-was-verified) · [Apache-2.0](LICENSE)
 
-Choose how many sessions and GPUs can run at once. More workers can build assets and render frames in parallel. Planning, shot selection and review still take place in sequence. The [architecture guide](docs/ARCHITECTURE.md) explains how the scheduler handles these dependencies.
+Set the default models for the supported agent tools in the [site settings](docs/SITE.md). The [run configuration](docs/CONFIG.md) controls how agents share work and how many candidates they produce.
+
+Set limits on concurrent sessions and GPUs when you launch a pool. More workers can build assets and render frames in parallel. Planning, shot selection and review still take place in sequence. The [architecture guide](docs/ARCHITECTURE.md) explains how the scheduler handles these dependencies.
 
 ## Quick Start
 
@@ -18,7 +20,7 @@ The [CPU smoke test](examples/smoke/README.md) applies a [temporary patch](examp
 
 ### Installation
 
-You need a Linux Slurm cluster, shared storage, Git with `subtree`, Python 3, Blender 4.5 LTS, bubblewrap and a static FFmpeg build. The sandbox also mounts the Codex package directory. Real model sessions use NVIDIA GPUs and authenticated model CLIs. See the [requirements](docs/QUICKSTART.md#1-what-you-need).
+You need a Linux Slurm cluster, shared storage, Git with `subtree`, Python 3, Blender 4.5 LTS, bubblewrap and a static FFmpeg build. The CPU smoke test needs the CLI package directory mounted in the sandbox. Real sessions also need NVIDIA GPUs and authenticated command-line tools. Check the [installation requirements](docs/QUICKSTART.md#1-what-you-need) before submitting jobs.
 
 1. [Extract a standalone Git checkout](docs/QUICKSTART.md#2-get-the-tree-and-describe-your-site) into `$ROOT/exp/c2v`. The launcher snapshots the whole repository. Keep the checkout clean and create `$ROOT/assets`, even if it stays empty.
 2. In that checkout, copy the template once with `cp site/site.example.json site.json`. Edit [the site settings](docs/SITE.md) for your cluster. Check `box.hide` carefully because it controls which shared paths agents can read. Keep `site.json` private.
@@ -28,11 +30,11 @@ You need a Linux Slurm cluster, shared storage, Git with `subtree`, Python 3, Bl
 python3 siteconf.py && examples/smoke/start.sh
 ```
 
-The first command validates the configuration format. The second prints a Slurm job ID, a log path and the output path. Wait for **`SMOKE PASS`** in the log, then open `film_1080.mp4`. Expect a short scene of boxes. A previous CPU run took about 11 minutes after scheduling. The [smoke test](examples/smoke/README.md) checks the pipeline. A real run lets you assess model access and visual quality.
+The first command validates the configuration format. The second prints a Slurm job ID, a log path and the output path. Wait for **`SMOKE PASS`** in the log, then open `film_1080.mp4`. Expect a short scene of boxes. The [smoke test](examples/smoke/README.md) checks the pipeline. A real run lets you assess model access and visual quality.
 
 ### Make your first scene
 
-The [minimal example](examples/minimal/README.md) asks for one four-second shot of a glass marble rolling across a desk at 960 × 540. Configure both Codex CLI and Claude Code logins, then choose a new pool name.
+The [minimal example](examples/minimal/README.md) asks for one four-second shot of a glass marble rolling across a desk at 960 × 540. Configure both [CLI logins](docs/QUICKSTART.md#1-what-you-need) for this example, then choose a new pool name.
 
 ```bash
 examples/minimal/start.sh first
@@ -55,26 +57,18 @@ The films appear under `$P/marble/film/`. The file named `film_4k.mp4` uses the 
 | Example | What it exercises | Resources |
 |---|---|---|
 | [Smoke](examples/smoke/README.md) | A short scene with stand-in agents | One 24-core CPU job, no model calls |
-| [Minimal](examples/minimal/README.md) | A complete shot with real agents | One four-GPU node, estimated 80–105 minutes and 5–8 allocated GPU hours, plus model usage |
+| [Minimal](examples/minimal/README.md) | A complete shot with real agents | One four-GPU node and paid model sessions. See the [cost estimates](docs/QUICKSTART.md#6-what-it-costs). |
 | [Production](examples/production/README.md) | A three-shot 3840 × 2160 scene | Choose a cluster limit and [estimate the cost](docs/QUICKSTART.md#6-what-it-costs) before launch |
 
 ## Evaluation
 
-We tested earlier builds on one Slurm cluster with H100 GPUs. Each trial assigned GPT-6.3 Astra one of four briefs for a single 10-second shot at 960 × 540 and 24 fps. Of 17 runs, 15 finished without operator intervention, one needed assistance and one failed. Completed runs took about 96–171 minutes.
+Run the same brief several times to see how much the output varies. When comparing settings, change one option at a time. Review full frames for composition, close-ups for contact and short sequences for motion. Inspect skipped checks and unresolved findings before accepting a shot.
 
-Codex and Claude reviewers compared anonymized frames and motion strips in both viewing orders, with ties allowed. Repeated runs with identical settings sometimes produced very different results. Use repeated trials before attributing a quality change to a setting. See [limitations](docs/LIMITATIONS.md) and [verification status for this preview](docs/releases/v0.1.0.md#how-this-release-was-verified).
+See [known limitations](docs/LIMITATIONS.md) and [verification status](docs/releases/v0.1.0.md#how-this-release-was-verified) for the scope of this preview.
 
 ### Showcase films
 
-These 4K productions used earlier builds and assets that the harness does not include. Operators and supervising model sessions also worked outside the scheduler. Reproducing the published edits requires work beyond a single unattended run of this release.
-
-| Film | Production scope |
-|---|---|
-| Rally in the Rain | Claude Fable 5.2 authored the 40-second shot with GPT-6.3 Astra in other roles. The team revised the scene and simulation outside the scheduler and rendered an alternate cut from a revision the automated review declined. The records do not establish which cut was shared. |
-| Apollo 11 | The 208.4-second first cut became a 232.4-second film after additional renders, manual selection that overrode automated checks, and editing. |
-| Concorde and the 1973 eclipse | The team revised an existing film and edited the captions, soundtrack and cuts separately. Earlier work is needed to reproduce the edit. |
-
-The [production table](https://github.com/NVlabs/nanolize#nano-code2video) summarizes recorded usage. Rally figures cover the original production and specialist fixes, excluding later weather variants and promotional edits.
+The [film gallery](https://github.com/NVlabs/nanolize#nano-code2video) links to videos, source projects and resource estimates. These productions used earlier builds, external assets and human input. A single unattended run of this release cannot reproduce the published edits.
 
 <details>
 <summary>How the scheduler makes a scene</summary>
@@ -143,12 +137,12 @@ The [site file](docs/SITE.md) describes your cluster. The [run configuration](do
 | `frames_total` | none | frames of all shots together |
 | `shot_cands` | `2` | candidates per shot |
 | `research`, `assets` | off | stage `0-ref`; the asset library may be used |
-| `fable` | on | Claude sessions work beside Codex; off: Codex only |
+| `owner_rounds` | `0` | Maximum rounds of package repairs before shot fixes in team mode |
 | `profile` | `base` | `film`: one word turns on the checks that act; the start lists the ones left off |
 
 The `supply` options `--max-sess`, `--max-farm`, `--farm-gpus` and `--max-gpus` bound parallel work. Use [launch profiles](docs/PROFILES.md) to choose which checks can take action. For example, `"profile": "film"` enables additional checks.
 
-Two optional settings have evidence from individual runs. `hard_versions` compares competing versions of difficult assets. `lock_queue` shares preview rendering with idle workers. Review the [experimental options](docs/LIMITATIONS.md#experimental-options) before changing defaults.
+`hard_versions` compares competing versions of difficult assets. `lock_queue` shares preview rendering with idle workers. Review the [experimental options](docs/LIMITATIONS.md#experimental-options) before changing defaults.
 
 ## Documentation
 
@@ -156,7 +150,7 @@ Two optional settings have evidence from individual runs. `hard_versions` compar
 |---|---|
 | [Quick start](docs/QUICKSTART.md) | from nothing to a first film: requirements, site file, smoke test, minimal example, production settings, cost and how to cap it |
 | [Architecture](docs/ARCHITECTURE.md) | pool, supply, node agent, scheduler, stages, lanes, sandbox, judges, locks, farm, proof, records |
-| [Evaluation](#evaluation) | Trial conditions, completion rates and scope of the showcase films |
+| [Evaluation](#evaluation) | How to compare runs and interpret the showcase films |
 | [Limitations](docs/LIMITATIONS.md) | what does not work, what is not proven, which options are experimental |
 | [Site file](docs/SITE.md), [settings](docs/CONFIG.md) | what belongs to your cluster; every config key, environment variable and supply option |
 | [Program map](docs/MAP.md) | every program in one line, by group; who imports it and who names it |
@@ -201,4 +195,4 @@ Every source file carries the copyright line above and `SPDX-License-Identifier:
 
 ## Acknowledgements
 
-The harness uses Blender and Cycles for rendering, FFmpeg for encoding, bubblewrap for isolation, and Codex CLI and Claude Code for model sessions. [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/) provide assets for the optional library.
+The harness uses Blender and Cycles for rendering, FFmpeg for encoding and bubblewrap for isolation. See [third-party software](THIRD_PARTY_LICENSES.md) for dependencies and terms. [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/) provide assets for the optional library.

@@ -20,11 +20,10 @@ The pool check requires the directory even though this example uses no external 
 | `start.sh` | init, check, scene, the estimate; with `--go` the supply |
 | `dry.sh` | a dry start of `minimal.json` with stand-in sessions on one GPU (the job of `examples/smoke`) |
 
-`dry.sh`, measured on one 80 GB card: the scene had its film after 5 minutes, the job ended after 7. 39 stand-in
-sessions and 9 code tasks ran; the stand-in's shot of 18 frames was rendered on the card at 960 x 540 and both
-masters were read back; stage `6b-qc` ran. It leaves about 4,000 files and 1.2 GB in `OUT/minimal-dry-JOBID/`
-(delete the folder once the verdict is read). What it shows: every key of `minimal.json` is taken, and a scene
-with these settings goes through every stage on one GPU. What it cannot show: anything about real sessions.
+Allow about seven minutes on one 80 GB GPU for `dry.sh`, including cleanup. The stand-ins produce an
+18-frame shot at 960 × 540. The job runs the scene stages, including `6b-qc`, and reads back both masters.
+Budget about 1.2 GB and 4,000 files in `OUT/minimal-dry-JOBID/`. You can remove that folder after reviewing
+the verdict. This dry start checks the configuration and pipeline without evaluating real model output.
 
 ## The config, key by key
 

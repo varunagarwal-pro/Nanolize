@@ -2,7 +2,7 @@
 
 ## What "Research Preview" means
 
-The [evaluation](../README.md#evaluation) covers earlier builds on one H100 cluster. Output varies across runs with identical settings, and photorealism is unreliable. Repeat trials before drawing conclusions about quality. Check [release verification](releases/v0.1.0.md#how-this-release-was-verified) for the scope of testing on the public layout.
+Results can vary with identical settings, and photorealism is not guaranteed. Follow the [evaluation guidance](../README.md#evaluation) when comparing runs. Check [release verification](releases/v0.1.0.md#how-this-release-was-verified) for the scope of testing on the public layout.
 
 ## Scope
 
@@ -32,7 +32,7 @@ Use the [cost guide](QUICKSTART.md#6-what-it-costs) to plan a run. Allocated GPU
 
 ### Judging
 
-- Close-up decisions differ across model families. Reviewers have no calibration against a shared set of known defects. One failed detail can discard a preferred fix and unrelated corrections.
+- Close-up reviews can disagree. Reviewers have no shared calibration set for known defects. One failed detail can discard a preferred fix and unrelated corrections.
 - Some geometry findings never reach the package author. Temporal findings can arrive after delivery. An unconfirmed verdict can discard an entire owner round, including when a reviewer times out or receives identical images.
 - Without reference images the reference check can report `not checked`. A volume-only package may have no measurable image coverage or crop for comparison.
 - A passing `proof.json` summary covers only checks that returned a verdict. Inspect `PROOF.md` for `not checked` and `NO VERDICT`. Lens distortion, small displacements and motion blur can affect comparisons. Review frames alongside the motion data.
@@ -52,7 +52,7 @@ Use the [cost guide](QUICKSTART.md#6-what-it-costs) to plan a run. Allocated GPU
 
 ## Experimental options
 
-The following features are opt-in. The evidence below comes from earlier builds.
+Enable these options selectively and check the result on your own scenes.
 
 | Options | Guidance |
 |---|---|
@@ -61,8 +61,8 @@ The following features are opt-in. The evidence below comes from earlier builds.
 | `owner_rounds`, `compose` | Experimental. Inspect verdicts and the routing of geometry findings. |
 | `medium`, `medium_repairs` | Keep the default repair allowance when enabling the medium stage. Check the final lighting and motion. |
 | `outcome_notes`, `asset_scout`, `figure_kit` | Leave off by default. Review coverage, asset relevance and visual benefits remain uncertain. |
-| `texture_check`, `texel_check`, `sim_cands` with `motion_review`, `time_preview_min` | No demonstrated gain at the evaluated resolution. Extra simulations and previews can increase latency. |
-| `photo_floor`, `sound_library`, `asset_ledger`, `profile`, `accept_off`, `redo.py --from 5-fix`, `drivers/take.py --locks --only`, `drivers/second.py` | Verified only with tests or dry starts at the time of evaluation. |
+| `texture_check`, `texel_check`, `sim_cands` with `motion_review`, `time_preview_min` | Check that the preview resolution reveals the details you want to assess. Extra simulations and previews can increase latency. |
+| `photo_floor`, `sound_library`, `asset_ledger`, `profile`, `accept_off`, `redo.py --from 5-fix`, `drivers/take.py --locks --only`, `drivers/second.py` | Coverage is limited to tests or dry starts. |
 
 Untested combinations include `time_preview_min` with each of `lock_queue`, `owner_rounds`, `compose` and `outcome_notes`, as well as `lock_queue` with `medium` or `medium_repairs`, and `motion_review` with `figure_kit`. The updated `compose` and `owner_rounds` combination has test and dry-start coverage only.
 
