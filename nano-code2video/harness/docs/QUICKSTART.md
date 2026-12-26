@@ -86,7 +86,7 @@ The site file groups the settings by purpose.
 | `logins.codex`, `logins.claude`, `home` | the two login files (sessions get copies without the refresh token), and the real home folder as an absolute path: the sandbox hides it from every session, and its free space is watched |
 | `box.hide` | the folders that sessions must not see besides `/home` and the real home, which the sandbox hides by itself: list the shared file systems here. With an empty list a session can read on them whatever your account can read |
 | `box.aliases` | optional; earlier names of the session's home, only for continuing scenes that an earlier install delivered. A new site needs none |
-| `models.codex`, `models.claude` | the models of sessions when a run names none; the measured runs used `gpt-6.3-astra` and `claude-fable-5-2` |
+| `models.codex`, `models.claude` | Default models for sessions that omit an explicit model. Set them to models available to your account. |
 
 Inside the sandbox a session's home is always `/home/c2v`; that name is a constant of the tree, not a setting.
 
@@ -126,10 +126,9 @@ sandbox, votes, farm workers and encode.
 examples/smoke/start.sh                          # from a clean checkout; submits one job, prints the log to watch
 ```
 
-Allow about 11 minutes once the job has a node, based on an earlier CPU run. The
-log's last line is `SMOKE PASS: ...` or `SMOKE FAIL: ...`, and the result is a 2-second film of boxes,
-`film_1080.mp4` and `film_4k.mp4`, in the result folder that the command prints (under `ROOT/exp/smoke`). The
-smoke test says that the install works; it says nothing about what a model would make.
+Allow about 11 minutes once the job has a node. Look for `SMOKE PASS` or `SMOKE FAIL` in the log.
+The result folder under `ROOT/exp/smoke` contains two versions of a 42-frame clip, `film_1080.mp4` and
+`film_4k.mp4`. This checks the pipeline with a fixed scene. It cannot assess model output.
 [examples/README.md](../examples/README.md) describes all three examples, and
 [examples/smoke/README.md](../examples/smoke/README.md) says what in the smoke test is real and what is not.
 
@@ -151,12 +150,9 @@ for `RESULT PASS`. The results are kept in `ROOT/exp/v4ck/NAME-JOBID/`.
 
 Without a list the job takes every test of `tests/core/` and `tests/more/`, and **one job cannot finish them**.
 The script stops its loop after 3300 s (the job asks for 60 minutes), a single test may take up to 900 s, and
-the suite is 477 tests and more than seven hours of test time (26,316 s in one measured run, when the tree
-had three tests fewer).
-A job that is cut says so in its last line: `RESULT FAIL: the run ended with rc 124 before its verdict (124: at
-its limit of 3300 s), after N tests; the tests behind them did not run`. To run the whole suite, start several
-jobs side by side and give each its share of the names. The runs that checked the release candidate used about 16 nodes
-of 64 CPUs for 20 minutes, with several loops side by side on each node; the tree ships no launcher for that.
+the 477 tests take more than seven hours in total. If the job reaches its limit before a verdict, the last
+line starts with `RESULT FAIL: the run ended with rc 124` and lists how many tests finished. To run the whole
+suite, split the test names across several jobs. The harness does not automate this step.
 
 Two tests, `pool_hold` and `pool_records`, expect a node on which no GPU is visible: they pass on a CPU node
 and fail on a node of a GPU partition.
@@ -207,8 +203,8 @@ defaults; the brief is a plain text file named by `"scene"`:
 {"scene": "/path/to/brief.md", "res": [960, 540], "max_shots": 1, "min_shots": 1, "frames_total": 240}
 ```
 
-That is a valid config, not a recommended one: the measured one-shot runs set about 75 keys (session clocks,
-the checks that act, sound, proof), and the examples carry complete configs.
+This example configures a single shot. For a full example with session limits
+and review settings, start from [the minimal configuration](../examples/minimal/minimal.json).
 
 `scenes/` and `films/` hold example briefs; `@INSTALL@/scenes/corner.md` names a brief that ships with
 the install. A film of several scenes uses `film` in place of `scene` ([docs/FILM.md](FILM.md)). All keys:
@@ -240,34 +236,31 @@ read -r -a opts < "$P/install/examples/production/supply.opts"
 of three shots at 3840 x 2160. What changes with the cluster is the supply line, not the config:
 `supply.16.opts`, `supply.40.opts` and `supply.200.opts` beside it are the same supply for a cluster that
 offers 16, 40 or 200 GPUs. [examples/production/README.md](../examples/production/README.md) says what each
-supply option costs when it is raised, and what more nodes do and do not buy. This config was not run for this
-release; its expected use is an estimate of `trials/estimate.py` (section 6).
+supply option costs and when additional nodes help. Section 6 gives planning estimates for this configuration.
 
-**Recommended settings** are the defaults of the tree. `"profile": "film"` turns on, with one word, the checks
-that act on what they find, and lists at launch the ones left off so that each is accepted by name
-([docs/PROFILES.md](PROFILES.md)). Two options have evidence from inside real runs and are worth turning on:
-`"hard_versions": 3` and `"lock_queue": true` ([RESULTS](RESULTS.md), "Mechanisms"). Both are off by default.
-
-**Experimental options** are everything else in the table of [LIMITATIONS](LIMITATIONS.md), "Experimental
-options". They are off by default; several have no evidence of a gain, and two are not recommended as they are.
+Start with the defaults. For multi-scene work, the [film profile](PROFILES.md) enables checks and lists
+any that require explicit acceptance. Two optional settings are `"hard_versions": 3` to compare versions
+of challenging packages and `"lock_queue": true` to let idle workers assist with lock renders. Both are
+off by default. Review the [experimental options](../examples/production/EXPERIMENTAL.md) before enabling them.
 
 ## 6. What it costs
 
-| Step | Wall time | GPUs | Model use | Measured? |
-|---|---|---|---|---|
-| Selected tests | 3,300 s limit for one test loop | One CPU node per job | None | See [earlier test runs](RESULTS.md#checks-of-the-release-candidate-before-the-layout-change) |
-| Dry start | Up to the requested limit | One CPU node | None | Earlier runs reached the frame farm in 909 s and 981 s |
-| Smoke example | About 11 min after scheduling | One 24-core CPU node | None | [649 s on a CPU node](../examples/smoke/README.md) in a prior run |
-| Minimal example with stand-ins | About 7 min including job cleanup | One GPU | None | [Prior single-GPU run](../examples/minimal/README.md) |
-| Minimal example with real sessions | 80–105 min | Four GPUs, 5–8 allocated GPU hours | 120–160 million author input tokens plus Claude usage | [Planning estimate](../examples/minimal/README.md#what-it-is-expected-to-use) |
-| one shot of 10 s, 240 frames, 960 x 540, team mode | 96 to 171 min | 0.4 to 1.0 render GPU h; 7.0 allocated GPU h for the one run that had a pool to itself (limit 20 GPUs) | 150 to 213 M Codex input tokens (about 98 % cached), 0.4 to 0.6 M output; $4 to $17 Claude | yes: 15 delivered runs ([RESULTS](RESULTS.md)) |
-| production example: three shots of 120 frames, 3840 x 2160 | 2.2 to 2.8 h | 11 GPU h for frames at the baseline's mean (2 to 32 between its fastest and slowest shot), plus the nodes' idle time | 0.75 billion input tokens of the author model; $13 Claude | no: an estimate of `trials/estimate.py`, given in [examples/production/README.md](../examples/production/README.md); not run |
-| three shots, 120 frames, 3840 x 2160, with research (`trials/short_b.json`) | 2.4 to 3.0 h | 20 to 63 GPU h | 0.75 billion Codex input tokens; $46 Claude | no: an estimate ([docs/TRIAL.md](TRIAL.md)); this scene has not been run |
-| the showcase films, 40 s to 3.5 min at 3840 x 2160 | 3.5 to 32 h | 26 to 91 render GPU h; 90 to 372 allocated where recorded | hundreds to ten thousand sessions | yes, with earlier installs and with work by hand ([RESULTS](RESULTS.md), "Showcase films") |
+Use these figures to plan capacity. Queue times vary by cluster. GPU hours for rendering count only
+time spent on frames. Allocated GPU hours also include model sessions and idle time on reserved nodes.
+Model costs exclude GPU charges.
 
-At the list prices that [docs/TRIAL.md](TRIAL.md) uses for its estimate ($8 a million input tokens, $0.40
-cached, $40 output), the Codex side of a one-shot run comes to about $100 to $135. Your prices and cache rates
-will differ.
+| Step | Time after scheduling | Compute | Model use |
+|---|---|---|---|
+| Selected tests | 3,300 s limit per loop | One CPU node per job | None |
+| Dry start | Up to the requested limit | One CPU node | None |
+| [Smoke example](../examples/smoke/README.md) | About 11 min plus cleanup | One 24-core CPU node | None |
+| [Minimal example with stand-ins](../examples/minimal/README.md) | About 7 min including cleanup | One GPU | None |
+| [Minimal example with real sessions](../examples/minimal/README.md#what-it-is-expected-to-use) | 80–105 min | Four GPUs, 5–8 allocated GPU hours | 120–160 million author input tokens plus Claude usage |
+| [Production example](../examples/production/README.md), 360 frames at 4K | 2.2–2.8 h | About 11 render GPU hours, plus session and idle time | 0.75 billion author input tokens and about $13 in Claude usage |
+| [Short trial B](TRIAL.md), 120 frames at 4K with research | 2.4–3.0 h | 20–63 allocated GPU hours | 0.75 billion Codex input tokens and about $46 in Claude usage |
+
+The figures for real model sessions are estimates. Check your model rates, cache hit rate and GPU prices
+before starting a pool. See [known limitations](LIMITATIONS.md) for factors that affect quality and cost.
 
 `python3 trials/estimate.py CONFIG.json` scales a measured baseline to a config before you start.
 
@@ -337,4 +330,4 @@ logs, so run it in a job on a compute node.
 
 - How the parts fit: [docs/ARCHITECTURE.md](ARCHITECTURE.md)
 - Every setting: [docs/CONFIG.md](CONFIG.md)
-- What was measured: [docs/RESULTS.md](RESULTS.md); what does not work: [docs/LIMITATIONS.md](LIMITATIONS.md)
+- [Evaluation](../README.md#evaluation) and [known limitations](LIMITATIONS.md)

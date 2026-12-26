@@ -122,7 +122,7 @@
   </tbody>
 </table>
 
-These figures describe individual productions. **Agents** counts sessions with recorded usage across a production. **Model cost** uses historical rates and excludes GPU charges. **GPU hours** count allocated capacity, including time between renders. The [harness results](nano-code2video/harness/docs/RESULTS.md#showcase-films) break down individual runs, revisions and manual edits.
+These figures cover individual productions, which can include multiple runs and manual edits. **Agents** counts sessions with recorded usage. **Model cost** is an estimate at historical rates and excludes GPU charges. **GPU hours** count allocated capacity, including time between renders. See [production scope and reproducibility](nano-code2video/harness/README.md#showcase-films).
 
 ## 💡 Start nano. Stay nano.
 

@@ -2,7 +2,7 @@
 
 Turn a written scene brief into a film rendered from Python code. A scheduler assigns work to coding agents on a Slurm cluster. Agents build and light Blender scenes, propose camera angles and review competing shots. Blender Cycles renders the selected frames, and FFmpeg combines them with the soundtrack.
 
-**v0.1.0 research preview** · [First run](#quick-start) · [Results](docs/RESULTS.md) · [Known limitations](docs/LIMITATIONS.md) · [Verification](docs/releases/v0.1.0.md#how-this-release-was-verified) · [Apache-2.0](LICENSE)
+**v0.1.0 research preview** · [First run](#quick-start) · [Evaluation](#evaluation) · [Known limitations](docs/LIMITATIONS.md) · [Verification](docs/releases/v0.1.0.md#how-this-release-was-verified) · [Apache-2.0](LICENSE)
 
 Choose how many sessions and GPUs can run at once. More workers can build assets and render frames in parallel. Planning, shot selection and review still take place in sequence. The [architecture guide](docs/ARCHITECTURE.md) explains how the scheduler handles these dependencies.
 
@@ -58,17 +58,23 @@ The films appear under `$P/marble/film/`. The file named `film_4k.mp4` uses the 
 | [Minimal](examples/minimal/README.md) | A complete shot with real agents | One four-GPU node, estimated 80–105 minutes and 5–8 allocated GPU hours, plus model usage |
 | [Production](examples/production/README.md) | A three-shot 3840 × 2160 scene | Choose a cluster limit and [estimate the cost](docs/QUICKSTART.md#6-what-it-costs) before launch |
 
-The [17 development runs](docs/RESULTS.md#the-17-runs) used four briefs and earlier versions of the harness. Fifteen runs delivered without operator intervention. The [comparison results](docs/RESULTS.md#what-the-data-shows) explain why a single pair of runs is weak evidence for a visual improvement.
+## Evaluation
+
+We tested earlier builds on one Slurm cluster with H100 GPUs. Each trial assigned GPT-6.3 Astra one of four briefs for a single 10-second shot at 960 × 540 and 24 fps. Of 17 runs, 15 finished without operator intervention, one needed assistance and one failed. Completed runs took about 96–171 minutes.
+
+Codex and Claude reviewers compared anonymized frames and motion strips in both viewing orders, with ties allowed. Repeated runs with identical settings sometimes produced very different results. Use repeated trials before attributing a quality change to a setting. See [limitations](docs/LIMITATIONS.md) and [verification status for this preview](docs/releases/v0.1.0.md#how-this-release-was-verified).
 
 ### Showcase films
 
-These earlier productions used external assets and manual edits. The links below document the individual runs, including the points where an operator intervened.
+These 4K productions used earlier builds and assets that the harness does not include. Operators and supervising model sessions also worked outside the scheduler. Reproducing the published edits requires work beyond a single unattended run of this release.
 
-| Production | What the run records show |
+| Film | Production scope |
 |---|---|
-| [Rally in the Rain](docs/RESULTS.md#rally-a-40-second-take-in-rain) | A 40-second continuous shot. The team corrected the set and produced a second cut outside the scheduler. |
-| [Apollo 11](docs/RESULTS.md#apollo-11-launch-to-landing) | Ten scenes and a 208.4-second first cut. Additional renders and editing produced a 232.4-second master. |
-| [Concorde and the 1973 eclipse](docs/RESULTS.md#concorde-chasing-the-eclipse-of-1973) | A revision of an earlier film. An editor adjusted the captions, soundtrack and cut points. |
+| Rally in the Rain | Claude Fable 5.2 authored the 40-second shot with GPT-6.3 Astra in other roles. The team revised the scene and simulation outside the scheduler and rendered an alternate cut from a revision the automated review declined. The records do not establish which cut was shared. |
+| Apollo 11 | The 208.4-second first cut became a 232.4-second film after additional renders, manual selection that overrode automated checks, and editing. |
+| Concorde and the 1973 eclipse | The team revised an existing film and edited the captions, soundtrack and cuts separately. Earlier work is needed to reproduce the edit. |
+
+The [production table](https://github.com/NVlabs/nanolize#nano-code2video) summarizes recorded usage. Rally figures cover the original production and specialist fixes, excluding later weather variants and promotional edits.
 
 <details>
 <summary>How the scheduler makes a scene</summary>
@@ -150,7 +156,7 @@ Two optional settings have evidence from individual runs. `hard_versions` compar
 |---|---|
 | [Quick start](docs/QUICKSTART.md) | from nothing to a first film: requirements, site file, smoke test, minimal example, production settings, cost and how to cap it |
 | [Architecture](docs/ARCHITECTURE.md) | pool, supply, node agent, scheduler, stages, lanes, sandbox, judges, locks, farm, proof, records |
-| [Results](docs/RESULTS.md) | 17 measured runs on four briefs, blind votes, what the data shows; the showcase films and how they were made |
+| [Evaluation](#evaluation) | Trial conditions, completion rates and scope of the showcase films |
 | [Limitations](docs/LIMITATIONS.md) | what does not work, what is not proven, which options are experimental |
 | [Site file](docs/SITE.md), [settings](docs/CONFIG.md) | what belongs to your cluster; every config key, environment variable and supply option |
 | [Program map](docs/MAP.md) | every program in one line, by group; who imports it and who names it |
@@ -176,7 +182,7 @@ Look for `RESULT PASS` and `DRY START PASS` in the respective job logs. The full
 
 Include the commit, the smallest brief that reproduces the problem, the stage that failed and the expected outcome. Remove credentials, account names and private paths. Keep site files, session homes and raw run logs out of public reports.
 
-Guard new behavior with a setting that defaults to off. Add a regression test that checks the existing prompts and tasks with the setting off, as in [`gfx_off.py`](tests/more/gfx_off.py). For visual changes, include repeated trials or a [comparison within a run](docs/RESULTS.md#what-the-data-shows).
+Guard new behavior with a setting that defaults to off. Add a regression test that checks the existing prompts and tasks with the setting off, as in [`gfx_off.py`](tests/more/gfx_off.py). For visual changes, include repeated trials or compare alternatives within the same run. See [evaluation](#evaluation).
 
 Check the configuration reference and program map from the standalone checkout.
 
