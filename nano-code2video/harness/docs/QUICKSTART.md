@@ -10,7 +10,7 @@ Run the setup commands on the login node. Set `ROOT` to an absolute path on stor
 |---|---|
 | A Slurm cluster | `sbatch`, `squeue`, `scancel`; GPU nodes (developed on H100, in shapes of 1, 2, 4 and 8 GPUs) and small CPU nodes; a file system shared by all of them |
 | Linux with bubblewrap (`bwrap`) | every session, every Blender task and every farm worker runs in a sandbox; the one that ships inside the Codex CLI package will do |
-| Blender 4.5 LTS | The [tested build](../README.md#tested-blender-environment) was 4.5.17 LTS. Compute nodes use the Python 3.11 interpreter and NumPy bundled with Blender. |
+| Blender 4.5 LTS | The [tested build](#tested-blender-environment) was 4.5.17 LTS. Compute nodes use the Python 3.11 interpreter and NumPy bundled with Blender. |
 | `ffmpeg` | a static build, for sound and for the masters |
 | Git with `subtree` and Python 3 (3.8 or newer) | on the login node for `tools/launch.sh` and the supply; on the nodes the shell programs use it to read the site file. Nothing is installed with `pip` |
 | Codex CLI, logged in | Author, judge and reviewer sessions. The site file sets the default model. Use the run options `--effort` and `--med-effort` to set reasoning effort. |
@@ -26,6 +26,12 @@ Each session gets a home folder of its own with a copy of the login whose refres
 session can rotate your login. The default real-session example uses quota on both accounts. Check
 [model access requirements](LIMITATIONS.md#scope) for other configurations. Set spending limits on
 each account and review how the pool handles [account holds](ARCHITECTURE.md#holds).
+
+### Tested Blender environment
+
+We tested the GPU rendering path with **Blender 4.5.17 LTS** on a Linux x86-64 Slurm cluster. Blender ran in background mode with Cycles using CUDA on NVIDIA H100 80 GB HBM3 GPUs. The tested build (`2f5ec98689b8`) bundles Python 3.11.15 and NumPy 1.26.4.
+
+The [CPU smoke test](../examples/smoke/README.md) applies a [temporary patch](../examples/smoke/cpu-render.patch) to a separate checkout. The standard [render setup](../kit/cuda_setup.py) requires a CUDA device. Other Blender versions and GPU backends remain untested.
 
 ## 2. Get the tree and describe your site
 

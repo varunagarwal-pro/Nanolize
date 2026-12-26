@@ -60,7 +60,7 @@
       <td align="left">500.43</td>
     </tr>
     <tr>
-      <th scope="row" align="left">Rally in the Rain</th>
+      <th scope="row" align="left">Rally in the Rain<br><sub>GPT-6.3 Astra</sub></th>
       <td align="left"><a href="https://x.com/yukangchen_/status/2136144236978610311">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Code</a></td>
       <td align="left">40s</td>
@@ -122,7 +122,7 @@
   </tbody>
 </table>
 
-These figures cover individual productions, which can include multiple runs and manual edits. **Agents** counts sessions with recorded usage. **Model cost** is an estimate at historical rates and excludes GPU charges. **GPU hours** count allocated capacity, including time between renders. See [production scope and reproducibility](nano-code2video/harness/README.md#showcase-films).
+The figures cover each production as a whole, including supporting sessions. A production may span multiple runs and manual edits. **Agents** counts sessions with recorded usage. **Model cost** is an estimate at historical rates and excludes GPU charges. **GPU hours** count allocated capacity, including time between renders. The published edits can require external assets and human input beyond a single run.
 
 ## 💡 Start nano. Stay nano.
 
